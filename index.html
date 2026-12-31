@@ -59,7 +59,6 @@
       transition: background-color 0.4s ease;
     }
 
-    /* 花火・紙吹雪用フルスクリーンCanvas */
     #fx-canvas {
       position: fixed;
       inset: 0;
@@ -69,7 +68,6 @@
       z-index: 1;
     }
 
-    /* 0秒の瞬間フラッシュ */
     #flash-overlay {
       position: fixed;
       inset: 0;
@@ -88,7 +86,6 @@
       100% { opacity: 0; }
     }
 
-    /* メインコンテンツ */
     .stage {
       position: relative;
       z-index: 10;
@@ -98,7 +95,6 @@
       transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    /* 残り10秒の心拍ズーム */
     .pulse-beat {
       animation: heartbeat 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
     }
@@ -109,7 +105,6 @@
       100% { transform: scale(1); }
     }
 
-    /* 0秒到達時の画面シェイク */
     .mega-shake {
       animation: shake 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
@@ -174,13 +169,11 @@
       font-weight: 700;
     }
 
-    /* 残り10秒のレッドアラート発光 */
     .final-ten .active-digits {
       color: #ff2a5f;
       text-shadow: 0 0 40px rgba(255, 42, 95, 0.9), 0 0 80px rgba(255, 42, 95, 0.5);
     }
 
-    /* 0秒到達時のレインボーオーバードライブ */
     .celebrate .active-digits {
       background: linear-gradient(90deg, #00f5d4, #00bbf9, #fee440, #f15bb5, #9b5de5, #00f5d4);
       background-size: 200% auto;
@@ -199,7 +192,6 @@
       to { background-position: 200% center; }
     }
 
-    /* コントロールバー */
     .controls {
       position: fixed;
       bottom: 1.75rem;
@@ -239,7 +231,6 @@
     button:hover { color: var(--ui-active); }
     button.active { background: var(--ui-border); color: var(--ui-active); }
 
-    /* テスト用ドパボタン */
     .test-btn {
       background: linear-gradient(135deg, #f43f5e, #8b5cf6);
       color: #ffffff !important;
@@ -282,7 +273,7 @@
 
   <script>
     // ==========================================
-    // 1. サウンドエンジン (Web Audio API - 外部ファイル不要)
+    // 1. サウンドエンジン (Web Audio API)
     // ==========================================
     let audioCtx = null;
     let soundEnabled = false;
@@ -300,7 +291,6 @@
       soundBtn.style.color = '#38bdf8';
     }
 
-    // 画面のどこかをクリックしたら自動で音声スタンバイ
     window.addEventListener('pointerdown', () => {
       if (!audioCtx) initAudio();
     }, { once: true });
@@ -316,14 +306,12 @@
       }
     });
 
-    // カウントダウンの心拍＆高揚ビープ音
     function playTickSound(secLeft) {
       if (!soundEnabled || !audioCtx) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
 
-      // 残り秒数が減るほどピッチが上がる
       const pitch = 440 + (10 - secLeft) * 55;
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(pitch, now);
@@ -335,16 +323,16 @@
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
-osc.stop(now + 0.15);
-}
-// 年越し瞬間の重低音ドロップ＋煌めきファンファーレ
-function playCelebrationSound() {
-if (!soundEnabled || !audioCtx) return;
-const now = audioCtx.currentTime;
-// 1. 重低音サブベースドロップ
-const sub = audioCtx.createOscillator();
-const subGain = audioCtx.createGain();
-sub.type = 'sine';
+      osc.stop(now + 0.15);
+    }
+
+    function playCelebrationSound() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const sub = audioCtx.createOscillator();
+      const subGain = audioCtx.createGain();
+      sub.type = 'sine';
 sub.frequency.setValueAtTime(140, now);
 sub.frequency.exponentialRampToValueAtTime(32, now + 1.2);
 subGain.gain.setValueAtTime(0.6, now);
@@ -353,7 +341,6 @@ sub.connect(subGain);
 subGain.connect(audioCtx.destination);
 sub.start(now);
 sub.stop(now + 1.5);
-// 2. メジャーコードの煌めきシンセ和音 (C5, E5, G5, B5, D6)
 const freqs = [523.25, 659.25, 783.99, 987.77, 1174.66];
 freqs.forEach((f, idx) => {
 const osc = audioCtx.createOscillator();
@@ -387,7 +374,6 @@ height = canvas.height = window.innerHeight;
 const particles = [];
 const shockwaves = [];
 const NEON_COLORS = ['#00f5d4', '#00bbf9', '#fee440', '#f15bb5', '#9b5de5', '#ff2a5f', '#4ade80'];
-// 衝撃波リング生成
 function spawnShockwave() {
 shockwaves.push({
 x: width / 2,
@@ -397,7 +383,6 @@ maxRadius: Math.max(width, height) * 0.85,
 alpha: 1
 });
 }
-// 花火爆発生成
 function spawnFirework(x, y) {
 const color = NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)];
 const count = 90;
@@ -416,7 +401,6 @@ size: 2 + Math.random() * 2.5
 });
 }
 }
-// 紙吹雪大量噴射
 function spawnConfettiBurst(amount = 140) {
 for (let i = 0; i < amount; i++) {
 particles.push({
@@ -437,7 +421,6 @@ decay: 0.004 + Math.random() * 0.004
 }
 function renderFX() {
 ctx.clearRect(0, 0, width, height);
-// 衝撃波描画
 for (let i = shockwaves.length - 1; i >= 0; i--) {
 const sw = shockwaves[i];
 sw.radius += (sw.maxRadius - sw.radius) * 0.08;
@@ -454,13 +437,12 @@ ctx.lineWidth = 6 * sw.alpha;
 ctx.stroke();
 ctx.restore();
 }
-// パーティクル描画
 for (let i = particles.length - 1; i >= 0; i--) {
 const p = particles[i];
 if (p.type === 'spark') {
 p.vx *= 0.96;
 p.vy *= 0.96;
-p.vy += 0.08; // 重力
+p.vy += 0.08;
 p.x += p.vx;
 p.y += p.vy;
 p.alpha -= p.decay;
@@ -479,7 +461,7 @@ ctx.fill();
 ctx.restore();
 } else {
 p.vx *= 0.985;
-p.vy += 0.22; // 紙吹雪の重力
+p.vy += 0.22;
 p.x += p.vx + Math.sin(p.rot) * 1.2;
 p.y += p.vy;
 p.rot += p.vRot;
@@ -526,7 +508,6 @@ containerEl.classList.remove('final-ten');
 containerEl.classList.add('celebrate');
 labelEl.textContent = HAPPY NEW YEAR ${nextYear}!;
 labelEl.classList.add('celebrate-label');
-// 衝撃演出
 flashEl.classList.remove('flash-bang');
 void flashEl.offsetWidth;
 flashEl.classList.add('flash-bang');
@@ -536,7 +517,6 @@ stageEl.classList.add('mega-shake');
 spawnShockwave();
 spawnConfettiBurst(180);
 playCelebrationSound();
-// 連続花火打ち上げ
 spawnFirework(width * 0.25, height * 0.35);
 spawnFirework(width * 0.75, height * 0.35);
 setTimeout(() => spawnFirework(width * 0.5, height * 0.25), 250);
@@ -554,7 +534,6 @@ if (diffMs <= 0) {
 triggerDopamineCelebration();
 return;
 }
-// 残り10秒の心拍ビート演出
 if (diffMs <= 10000) {
 containerEl.classList.add('final-ten');
 const currentWholeSec = Math.ceil(diffMs / 1000);
@@ -591,7 +570,6 @@ document.querySelectorAll('[data-set-font]').forEach(b => b.classList.remove('ac
 btn.classList.add('active');
 });
 });
-// いつでも本番の10秒前を味わえるテストボタン
 document.getElementById('test-trigger').addEventListener('click', () => {
 if (!audioCtx) initAudio();
 if (fireworkInterval) clearInterval(fireworkInterval);
@@ -603,5 +581,3 @@ labelEl.textContent = COUNTDOWN TO ${nextYear};
 targetTime = Date.now() + 10000;
 requestAnimationFrame(update);
 });
-
-

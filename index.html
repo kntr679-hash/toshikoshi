@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>New Year Countdown - OVERDRIVE EDITION</title>
+  <title>New Year Countdown ~2027~</title>
   <style>
     :root {
       --bg: #09090b;
@@ -53,43 +53,53 @@
       align-items: center;
       min-height: 100vh;
       overflow: hidden;
-      transition: background-color 0.4s ease;
+      transition: background-color 0.6s ease;
     }
 
-    /* 背景レーザー・オーロラフラッシュ */
+    /* 背景レーザー・オーロラフラッシュ（解放時に全開） */
     #aurora-bg {
       position: fixed;
       inset: -50%;
       width: 200%;
       height: 200%;
-      background: conic-gradient(from 0deg at 50% 50%, rgba(0, 245, 212, 0.18), rgba(241, 91, 181, 0.18), rgba(254, 228, 64, 0.18), rgba(155, 93, 229, 0.18), rgba(0, 245, 212, 0.18));
+      background: conic-gradient(from 0deg at 50% 50%, rgba(0, 245, 212, 0.24), rgba(241, 91, 181, 0.24), rgba(254, 228, 64, 0.24), rgba(155, 93, 229, 0.24), rgba(0, 245, 212, 0.24));
       opacity: 0;
       pointer-events: none;
       z-index: 0;
-      transition: opacity 1s ease;
+      transition: opacity 0.8s ease;
     }
 
     body.celebrate-mode #aurora-bg {
       opacity: 1;
-      animation: spinAurora 12s linear infinite;
+      animation: spinAurora 10s linear infinite;
     }
 
     @keyframes spinAurora {
       to { transform: rotate(360deg); }
     }
 
-    /* 残り3秒の緊張赤ビネット */
+    /* コンマ秒明滅＆心拍パルス背景オーバーレイ */
+    #pulse-bg {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 25, 70, 0.45) 0%, rgba(180, 0, 40, 0.15) 60%, transparent 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 残り3秒の視界制限ビネット */
     #danger-vignette {
       position: fixed;
       inset: 0;
-      box-shadow: inset 0 0 120px rgba(255, 20, 60, 0);
+      box-shadow: inset 0 0 120px rgba(0, 0, 0, 0);
       pointer-events: none;
       z-index: 5;
-      transition: box-shadow 0.2s ease;
+      transition: box-shadow 0.4s ease;
     }
 
     body.danger-3s #danger-vignette {
-      box-shadow: inset 0 0 150px rgba(255, 20, 60, 0.65);
+      box-shadow: inset 0 0 220px rgba(0, 0, 0, 0.92), inset 0 0 120px rgba(255, 20, 60, 0.7);
     }
 
     #fx-canvas {
@@ -98,16 +108,31 @@
       width: 100vw;
       height: 100vh;
       pointer-events: none;
-      z-index: 2;
+      z-index: 12;
     }
 
+    /* 0.00秒の完全暗転ブラックアウト（ブレイク） */
+    #blackout-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    body.blackout-active #blackout-overlay {
+      opacity: 1;
+    }
+
+    /* 暗転明けの閃光フラッシュ */
     #flash-overlay {
       position: fixed;
       inset: 0;
       background: #ffffff;
       opacity: 0;
       pointer-events: none;
-      z-index: 20;
+      z-index: 45;
     }
 
     .flash-bang {
@@ -119,13 +144,20 @@
       100% { opacity: 0; }
     }
 
-    .stage {
+    /* カメラズーム用ラッパー */
+    #camera-rig {
       position: relative;
       z-index: 10;
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+      will-change: transform;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     /* 60 BPM (10秒〜3秒) の心拍 */
@@ -145,22 +177,23 @@
     }
 
     @keyframes heartbeat120 {
-      0% { transform: scale(1.02); }
-      30% { transform: scale(1.13); }
-      100% { transform: scale(1.02); }
+      0% { transform: scale(1); }
+      30% { transform: scale(1.12); }
+      100% { transform: scale(1); }
     }
 
-    /* 0秒到達時の特大画面シェイク */
+    /* 暗転明けの特大物理シェイク */
     .mega-shake {
-      animation: shake 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      animation: shake 0.95s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
     @keyframes shake {
-      10%, 90% { transform: translate3d(-5px, 3px, 0) scale(1.1); }
-      20%, 80% { transform: translate3d(8px, -5px, 0) scale(1.1); }
-      30%, 50%, 70% { transform: translate3d(-10px, 6px, 0) scale(1.1); }
-      40%, 60% { transform: translate3d(10px, -4px, 0) scale(1.1); }
-      100% { transform: translate3d(0, 0, 0) scale(1.05); }
+      0% { transform: translate3d(0, 0, 0) scale(1.22); }
+      10%, 90% { transform: translate3d(-10px, 6px, 0) scale(1.16); }
+      20%, 80% { transform: translate3d(12px, -8px, 0) scale(1.14); }
+      30%, 50%, 70% { transform: translate3d(-14px, 9px, 0) scale(1.1); }
+      40%, 60% { transform: translate3d(14px, -6px, 0) scale(1.08); }
+      100% { transform: translate3d(0, 0, 0) scale(1.04); }
     }
 
     .label {
@@ -171,30 +204,30 @@
       margin-bottom: 1.5rem;
       text-transform: uppercase;
       text-align: center;
-      transition: all 0.4s ease;
+      transition: all 0.5s ease;
     }
 
     .celebrate-label {
-      font-size: clamp(1.4rem, 4.2vw, 3.2rem);
+      font-size: clamp(1.5rem, 4.5vw, 3.5rem);
       letter-spacing: 0.22em;
       background: linear-gradient(90deg, #00f5d4, #f15bb5, #fee440, #00bbf9, #4ade80, #00f5d4);
       background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: rainbowFlow 1.6s linear infinite;
-      filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.6));
+      animation: rainbowFlow 1.5s linear infinite;
+      filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.7));
     }
 
     .sub-celebrate {
       margin-top: 1.25rem;
-      font-size: clamp(0.85rem, 1.8vw, 1.15rem);
-      font-weight: 700;
+      font-size: clamp(0.85rem, 1.8vw, 1.2rem);
+      font-weight: 800;
       letter-spacing: 0.35em;
       color: #fee440;
-      text-shadow: 0 0 15px rgba(254, 228, 64, 0.8);
+      text-shadow: 0 0 18px rgba(254, 228, 64, 0.9);
       opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.6s ease 0.2s;
+      transform: translateY(12px);
+      transition: all 0.7s ease 0.25s;
     }
 
     body.celebrate-mode .sub-celebrate {
@@ -210,6 +243,7 @@
       font-weight: 800;
       line-height: 1;
       user-select: none;
+      transition: opacity 0.15s ease, filter 0.3s ease;
     }
 
     .zeros {
@@ -239,7 +273,21 @@
 
     .final-three .active-digits {
       color: #ffffff;
-      text-shadow: 0 0 25px #ffffff, 0 0 60px #ff0044, 0 0 100px #ff0044;
+      text-shadow: 0 0 25px #ffffff, 0 0 65px #ff0044, 0 0 110px #ff0044;
+    }
+
+    /* 数字が砕け散って粒子化した直後の状態（一時的に非表示→残像フェードイン） */
+    .shattered .timer-container {
+      opacity: 0;
+      transform: scale(1.18);
+      filter: blur(8px);
+    }
+
+    .celebrate .timer-container {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+      transition: opacity 1.4s ease 0.45s, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.45s, filter 1.2s ease 0.45s;
     }
 
     .celebrate .active-digits {
@@ -260,6 +308,7 @@
       to { background-position: 200% center; }
     }
 
+    /* コントロールバー（残り3秒で完全にフェードアウトし視界制限） */
     .controls {
       position: fixed;
       bottom: 1.75rem;
@@ -275,11 +324,17 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--ui-border);
       border-radius: 9999px;
-      opacity: 0.4;
-      transition: opacity 0.3s ease;
+      opacity: 0.45;
+      transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
     .controls:hover { opacity: 1; }
+
+    body.hide-ui .controls {
+      opacity: 0 !important;
+      pointer-events: none;
+      transform: translateY(20px);
+    }
 
     .group { display: flex; align-items: center; gap: 0.2rem; }
     .divider { width: 1px; height: 1.1rem; background: var(--ui-border); margin: 0 0.2rem; }
@@ -313,16 +368,20 @@
 </head>
 <body>
   <div id="aurora-bg"></div>
+  <div id="pulse-bg"></div>
   <div id="danger-vignette"></div>
   <canvas id="fx-canvas"></canvas>
   <div id="flash-overlay"></div>
+  <div id="blackout-overlay"></div>
 
-  <div class="stage" id="stage">
-    <div class="label" id="target-label">COUNTDOWN TO NEW YEAR</div>
-    <div class="timer-container" id="container">
-      <span class="zeros" id="zeros"></span><span class="active-digits" id="digits">00000000.00</span><span class="unit">s</span>
+  <div id="camera-rig">
+    <div class="stage" id="stage">
+      <div class="label" id="target-label">COUNTDOWN TO NEW YEAR</div>
+      <div class="timer-container" id="container">
+        <span class="zeros" id="zeros"></span><span class="active-digits" id="digits">00000000.00</span><span class="unit">s</span>
+      </div>
+      <div class="sub-celebrate" id="sub-label">WELCOME TO THE NEW ERA</div>
     </div>
-    <div class="sub-celebrate" id="sub-label">WELCOME TO THE NEW ERA</div>
   </div>
 
   <div class="controls">
@@ -343,7 +402,11 @@
   </div>
 
   <script>
+    // ==========================================
+    // 1. サウンドエンジン (Web Audio API)
+    // ==========================================
     let audioCtx = null;
+    let masterGain = null;
     let soundEnabled = false;
     const soundBtn = document.getElementById('sound-toggle');
 
@@ -351,6 +414,9 @@
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
@@ -375,15 +441,20 @@
       }
     });
 
-    // 心拍＆カウントダウン電子音（isFast=trueで120BPM用の鋭い高揚音）
+    // 0.00秒の完全静寂（マスターミュート）
+    function setMasterSilence(silent) {
+      if (!audioCtx || !masterGain) return;
+      masterGain.gain.setValueAtTime(silent ? 0.0001 : 1.0, audioCtx.currentTime);
+    }
+
+    // 心拍＆カウントダウン音（60BPM -> 120BPM）
     function playTickSound(progressRatio, isFast) {
-      if (!soundEnabled || !audioCtx) return;
+      if (!soundEnabled || !audioCtx || !masterGain) return;
       const now = audioCtx.currentTime;
 
-      // 1. 高揚電子ビープ
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      const pitch = isFast ? (780 + progressRatio * 420) : (440 + progressRatio * 340);
+      const pitch = isFast ? (800 + progressRatio * 450) : (440 + progressRatio * 340);
       osc.type = isFast ? 'sawtooth' : 'triangle';
       osc.frequency.setValueAtTime(pitch, now);
       osc.frequency.exponentialRampToValueAtTime(pitch * 1.35, now + 0.07);
@@ -392,46 +463,46 @@
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
 
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(masterGain);
       osc.start(now);
       osc.stop(now + 0.14);
 
-      // 2. 心臓の鼓動（ドクンッという重低音バスドラム）
       const kick = audioCtx.createOscillator();
       const kickGain = audioCtx.createGain();
       kick.type = 'sine';
-      kick.frequency.setValueAtTime(isFast ? 130 : 105, now);
-      kick.frequency.exponentialRampToValueAtTime(36, now + 0.11);
+      kick.frequency.setValueAtTime(isFast ? 135 : 105, now);
+      kick.frequency.exponentialRampToValueAtTime(34, now + 0.11);
 
-      kickGain.gain.setValueAtTime(isFast ? 0.5 : 0.35, now);
+      kickGain.gain.setValueAtTime(isFast ? 0.55 : 0.35, now);
       kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
 
       kick.connect(kickGain);
-      kickGain.connect(audioCtx.destination);
+      kickGain.connect(masterGain);
       kick.start(now);
       kick.stop(now + 0.13);
     }
 
-    // 年越し瞬間の爆発＋超豪華ファンファーレ和音
-    function playCelebrationSound() {
-      if (!soundEnabled || !audioCtx) return;
+    // OVERDRIVE解放サウンド（重低音ベースドロップ＋ガラス砕け＋豪華ファンファーレ）
+    function playOverdriveExplosionSound() {
+      if (!soundEnabled || !audioCtx || !masterGain) return;
+      setMasterSilence(false);
       const now = audioCtx.currentTime;
 
-      // 特大サブベースドロップ
+      // 1. 重低音サブベースドロップ
       const sub = audioCtx.createOscillator();
       const subGain = audioCtx.createGain();
       sub.type = 'sine';
-      sub.frequency.setValueAtTime(160, now);
-      sub.frequency.exponentialRampToValueAtTime(28, now + 1.5);
-      subGain.gain.setValueAtTime(0.75, now);
-      subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+      sub.frequency.setValueAtTime(170, now);
+      sub.frequency.exponentialRampToValueAtTime(26, now + 1.6);
+      subGain.gain.setValueAtTime(0.85, now);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.7);
       sub.connect(subGain);
-      subGain.connect(audioCtx.destination);
+      subGain.connect(masterGain);
       sub.start(now);
-      sub.stop(now + 1.7);
+      sub.stop(now + 1.8);
 
-      // 花火の爆発ホワイトノイズ
-      const bufferSize = audioCtx.sampleRate * 1.2;
+      // 2. 数字砕け散り＆爆発ホワイトノイズ
+      const bufferSize = audioCtx.sampleRate * 1.3;
       const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
@@ -440,57 +511,59 @@
       const whiteNoise = audioCtx.createBufferSource();
       whiteNoise.buffer = noiseBuffer;
       const noiseFilter = audioCtx.createBiquadFilter();
-      noiseFilter.type = 'bandpass';
-      noiseFilter.frequency.setValueAtTime(800, now);
+      noiseFilter.type = 'highpass';
+      noiseFilter.frequency.setValueAtTime(1200, now);
       const noiseGain = audioCtx.createGain();
-      noiseGain.gain.setValueAtTime(0.35, now);
+      noiseGain.gain.setValueAtTime(0.4, now);
       noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
       whiteNoise.connect(noiseFilter);
       noiseFilter.connect(noiseGain);
-      noiseGain.connect(audioCtx.destination);
+      noiseGain.connect(masterGain);
       whiteNoise.start(now);
 
-      // 勝利のシンセファンファーレ (C5, E5, G5, B5, D6, G6)
-      const freqs = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+      // 3. 高音キラキラシンセファンファーレ
+      const freqs = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98, 2093.00];
       freqs.forEach(function(f, idx) {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(f, now + idx * 0.035);
+        osc.frequency.setValueAtTime(f, now + idx * 0.03);
 
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(3800, now);
+        filter.frequency.setValueAtTime(4500, now);
 
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.13, now + idx * 0.035 + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.6);
+        gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.03 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.8);
 
         osc.connect(filter);
         filter.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + idx * 0.035);
-        osc.stop(now + 2.7);
+        gain.connect(masterGain);
+        osc.start(now + idx * 0.03);
+        osc.stop(now + 2.9);
       });
     }
 
-    // 花火の打ち上げ破裂音（ミニノイズ）
     function playFireworkPop() {
-      if (!soundEnabled || !audioCtx) return;
+      if (!soundEnabled || !audioCtx || !masterGain) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(180 + Math.random() * 120, now);
       osc.frequency.exponentialRampToValueAtTime(40, now + 0.18);
-      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.setValueAtTime(0.11, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(masterGain);
       osc.start(now);
       osc.stop(now + 0.21);
     }
 
+    // ==========================================
+    // 2. パーティクル＆数字砕け散りエンジン (Canvas)
+    // ==========================================
     const canvas = document.getElementById('fx-canvas');
     const ctx = canvas.getContext('2d');
     let width = canvas.width = window.innerWidth;
@@ -514,10 +587,59 @@
         x: width / 2,
         y: height / 2,
         radius: 10,
-        maxRadius: Math.max(width, height) * 0.95,
+        maxRadius: Math.max(width, height) * 0.98,
         alpha: 1,
-        color: color || '56, 189, 248'
+        color: color || '0, 245, 212'
       });
+    }
+
+    // 「00000000.00s」の数字そのものをサンプリングして光の粒子に砕け散らせる
+    function shatterDigitsIntoParticles() {
+      const containerRect = document.getElementById('container').getBoundingClientRect();
+      const offCanvas = document.createElement('canvas');
+      const octx = offCanvas.getContext('2d');
+      const w = Math.max(300, Math.ceil(containerRect.width * 1.3));
+      const h = Math.max(120, Math.ceil(containerRect.height * 1.4));
+      offCanvas.width = w;
+      offCanvas.height = h;
+
+      const fontSize = parseFloat(window.getComputedStyle(document.getElementById('digits')).fontSize) * 1.25;
+      octx.fillStyle = '#ffffff';
+      octx.font = '800 ' + fontSize + 'px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText('00000000.00s', w / 2, h / 2);
+
+      const imgData = octx.getImageData(0, 0, w, h).data;
+      const step = 5;
+      const startX = width / 2 - w / 2;
+      const startY = containerRect.top + containerRect.height / 2 - h / 2;
+
+      for (let py = 0; py < h; py += step) {
+        for (let px = 0; px < w; px += step) {
+          const idx = (py * w + px) * 4;
+          if (imgData[idx + 3] > 128) {
+            const worldX = startX + px;
+            const worldY = startY + py;
+            const dx = worldX - width / 2;
+            const dy = worldY - (startY + h / 2);
+            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            const burstSpeed = 4 + Math.random() * 14;
+
+            particles.push({
+              type: 'shard',
+              x: worldX,
+              y: worldY,
+              vx: (dx / dist) * burstSpeed + (Math.random() - 0.5) * 6,
+              vy: (dy / dist) * burstSpeed - Math.random() * 6,
+              color: Math.random() > 0.35 ? getRandomColor() : '#ffffff',
+              alpha: 1,
+              decay: 0.008 + Math.random() * 0.01,
+              size: 2.2 + Math.random() * 2.5
+            });
+          }
+        }
+      }
     }
 
     function spawnFirework(x, y, isMega) {
@@ -548,9 +670,9 @@
       for (let i = 0; i < count; i++) {
         particles.push({
           type: 'confetti',
-          x: width * 0.5 + (Math.random() - 0.5) * width * 0.6,
+          x: width * 0.5 + (Math.random() - 0.5) * width * 0.65,
           y: height * 0.55,
-          vx: (Math.random() - 0.5) * 24,
+          vx: (Math.random() - 0.5) * 25,
           vy: -10 - Math.random() * 16,
           color: getRandomColor(),
           w: 7 + Math.random() * 8,
@@ -585,10 +707,10 @@
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        if (p.type === 'spark') {
-          p.vx *= 0.96;
-          p.vy *= 0.96;
-          p.vy += 0.075;
+        if (p.type === 'spark' || p.type === 'shard') {
+          p.vx *= p.type === 'shard' ? 0.95 : 0.96;
+          p.vy *= p.type === 'shard' ? 0.95 : 0.96;
+          p.vy += p.type === 'shard' ? 0.04 : 0.075;
           p.x += p.vx;
           p.y += p.vy;
           p.alpha -= p.decay;
@@ -600,7 +722,7 @@
           ctx.save();
           ctx.globalAlpha = p.alpha;
           ctx.fillStyle = p.color;
-          ctx.shadowBlur = 12;
+          ctx.shadowBlur = p.type === 'shard' ? 16 : 12;
           ctx.shadowColor = p.color;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -632,9 +754,12 @@
     }
     requestAnimationFrame(renderFX);
 
-    const now = new Date();
-    const nextYear = now.getFullYear() + 1;
-    let targetTime = new Date(nextYear, 0, 1, 0, 0, 0, 0).getTime();
+    // ==========================================
+    // 3. 時間管理: ブレイク(0.15s) -> 10分間お祝い -> 翌年カウントダウン
+    // ==========================================
+    const BREAK_DURATION_MS = 160; // 0.16秒の完全静寂＆暗転ブレイク
+    const CELEBRATION_DURATION_MS = 10 * 60 * 1000; // 10分間のお祝いモード
+    const TOTAL_INT_DIGITS = 8;
 
     const labelEl = document.getElementById('target-label');
     const subLabelEl = document.getElementById('sub-label');
@@ -642,54 +767,127 @@
     const digitsEl = document.getElementById('digits');
     const containerEl = document.getElementById('container');
     const stageEl = document.getElementById('stage');
+    const cameraRigEl = document.getElementById('camera-rig');
+    const pulseBgEl = document.getElementById('pulse-bg');
     const flashEl = document.getElementById('flash-overlay');
 
-    labelEl.textContent = 'COUNTDOWN TO ' + nextYear;
-    subLabelEl.textContent = 'WELCOME TO ' + nextYear + ' — LET THE NEW ERA BEGIN';
+    let isTestMode = false;
+    let testTargetTime = 0;
+    let testNewYear = new Date().getFullYear() + 1;
 
-    const TOTAL_INT_DIGITS = 8;
     let lastBeatIndex = null;
-    let celebrated = false;
+    let inBlackoutBreak = false;
+    let celebrationTriggeredForYear = null;
     let fireworkInterval = null;
 
-    function triggerDopamineCelebration() {
-      if (celebrated) return;
-      celebrated = true;
+    function getActiveState(nowMs) {
+      if (isTestMode) {
+        const diffMs = testTargetTime - nowMs;
+        if (diffMs > 0) {
+          return { mode: 'countdown', targetYear: testNewYear, diffMs: diffMs };
+        } else if (diffMs > -BREAK_DURATION_MS) {
+          return { mode: 'break', celebrateYear: testNewYear };
+        } else if (diffMs > -CELEBRATION_DURATION_MS) {
+          return { mode: 'celebrate', celebrateYear: testNewYear, elapsedMs: -diffMs };
+        } else {
+          isTestMode = false;
+        }
+      }
+
+      const d = new Date(nowMs);
+      const currentYear = d.getFullYear();
+      const startOfCurrentYear = new Date(currentYear, 0, 1, 0, 0, 0, 0).getTime();
+      const elapsedSinceNewYear = nowMs - startOfCurrentYear;
+
+      if (elapsedSinceNewYear >= 0 && elapsedSinceNewYear < BREAK_DURATION_MS) {
+        return { mode: 'break', celebrateYear: currentYear };
+      }
+
+      if (elapsedSinceNewYear >= BREAK_DURATION_MS && elapsedSinceNewYear < CELEBRATION_DURATION_MS) {
+        return {
+          mode: 'celebrate',
+          celebrateYear: currentYear,
+          elapsedMs: elapsedSinceNewYear
+        };
+      }
+
+      const nextYear = currentYear + 1;
+      const nextNewYearTime = new Date(nextYear, 0, 1, 0, 0, 0, 0).getTime();
+      return {
+        mode: 'countdown',
+        targetYear: nextYear,
+        diffMs: nextNewYearTime - nowMs
+      };
+    }
+
+    // 0.00秒のブレイク（完全静寂＆暗転）
+    function enterZeroBreak() {
+      if (inBlackoutBreak) return;
+      inBlackoutBreak = true;
+
+      zerosEl.textContent = '';
+      digitsEl.textContent = '00000000.00';
+      pulseBgEl.style.opacity = '0';
+      document.body.classList.add('blackout-active');
+      setMasterSilence(true);
+    }
+
+    // 暗転明けのOVERDRIVE爆発解放
+    function triggerOverdriveRelease(year, isFreshMidnight) {
+      if (celebrationTriggeredForYear === year) return;
+      celebrationTriggeredForYear = year;
+      inBlackoutBreak = false;
+
+      document.body.classList.remove('blackout-active', 'danger-3s', 'hide-ui');
+      document.body.classList.add('celebrate-mode');
+      pulseBgEl.style.opacity = '0';
+      cameraRigEl.style.transform = 'scale(1)';
 
       zerosEl.textContent = '';
       digitsEl.textContent = '00000000.00';
 
-      document.body.classList.remove('danger-3s');
-      document.body.classList.add('celebrate-mode');
       containerEl.classList.remove('final-ten', 'final-three');
-      containerEl.classList.add('celebrate');
-      labelEl.textContent = 'HAPPY NEW YEAR ' + nextYear + '!';
+      labelEl.textContent = 'HAPPY NEW YEAR ' + year + '!';
       labelEl.classList.add('celebrate-label');
+      subLabelEl.textContent = 'WELCOME TO ' + year + ' — OVERDRIVE UNLEASHED';
 
-      flashEl.classList.remove('flash-bang');
-      void flashEl.offsetWidth;
-      flashEl.classList.add('flash-bang');
+      if (isFreshMidnight) {
+        // 1. 数字が光の粒子になって砕け散る余韻演出
+        stageEl.classList.add('shattered');
+        shatterDigitsIntoParticles();
 
-      stageEl.classList.remove('mega-shake');
-      void stageEl.offsetWidth;
-      stageEl.classList.add('mega-shake');
+        // 2. ホワイトフラッシュ＋特大シェイク
+        flashEl.classList.remove('flash-bang');
+        void flashEl.offsetWidth;
+        flashEl.classList.add('flash-bang');
 
-      // 3重ショックウェーブ＋超大量紙吹雪＋同時多発メガ花火
-      spawnShockwave('0, 245, 212');
-      setTimeout(function() { spawnShockwave('241, 91, 181'); }, 140);
-      setTimeout(function() { spawnShockwave('254, 228, 64'); }, 280);
+        stageEl.classList.remove('mega-shake');
+        void stageEl.offsetWidth;
+        stageEl.classList.add('mega-shake');
 
-      spawnConfettiBurst(260);
-      playCelebrationSound();
+        // 3. 3重ショックウェーブ＋サウンド爆発
+        spawnShockwave('0, 245, 212');
+        setTimeout(function() { spawnShockwave('241, 91, 181'); }, 140);
+        setTimeout(function() { spawnShockwave('254, 228, 64'); }, 280);
 
+        playOverdriveExplosionSound();
+
+        // 少し余韻を残してから虹色の数字残像を浮かび上がらせる
+        setTimeout(function() {
+          stageEl.classList.remove('shattered');
+          containerEl.classList.add('celebrate');
+        }, 120);
+      } else {
+        setMasterSilence(false);
+        containerEl.classList.add('celebrate');
+      }
+
+      spawnConfettiBurst(280);
       spawnFirework(width * 0.2, height * 0.35, true);
       spawnFirework(width * 0.8, height * 0.35, true);
       setTimeout(function() { spawnFirework(width * 0.5, height * 0.22, true); }, 200);
-      setTimeout(function() {
-        spawnFirework(width * 0.35, height * 0.3, true);
-        spawnFirework(width * 0.65, height * 0.3, true);
-      }, 450);
 
+      if (fireworkInterval) clearInterval(fireworkInterval);
       fireworkInterval = setInterval(function() {
         spawnFirework(
           width * (0.12 + Math.random() * 0.76),
@@ -697,29 +895,77 @@
           Math.random() > 0.5
         );
         if (Math.random() > 0.3) spawnConfettiBurst(65);
-      }, 480);
+      }, 500);
+    }
+
+    function stopCelebrationAndResetToCountdown(nextYear) {
+      if (celebrationTriggeredForYear === null && !inBlackoutBreak) return;
+      celebrationTriggeredForYear = null;
+      inBlackoutBreak = false;
+      lastBeatIndex = null;
+      setMasterSilence(false);
+
+      if (fireworkInterval) {
+        clearInterval(fireworkInterval);
+        fireworkInterval = null;
+      }
+
+      document.body.classList.remove('celebrate-mode', 'danger-3s', 'hide-ui', 'blackout-active');
+      containerEl.classList.remove('celebrate', 'final-ten', 'final-three');
+      stageEl.classList.remove('shattered', 'mega-shake', 'pulse-beat', 'pulse-beat-fast');
+      labelEl.classList.remove('celebrate-label');
+      cameraRigEl.style.transform = 'scale(1)';
+      pulseBgEl.style.opacity = '0';
+      labelEl.textContent = 'COUNTDOWN TO ' + nextYear;
     }
 
     function update() {
-      const diffMs = targetTime - Date.now();
+      const nowMs = Date.now();
+      const state = getActiveState(nowMs);
 
-      if (diffMs <= 0) {
-        triggerDopamineCelebration();
+      if (state.mode === 'break') {
+        enterZeroBreak();
+        requestAnimationFrame(update);
         return;
       }
 
+      if (state.mode === 'celebrate') {
+        const isFresh = state.elapsedMs < 2000;
+        triggerOverdriveRelease(state.celebrateYear, isFresh);
+        requestAnimationFrame(update);
+        return;
+      }
+
+      if (celebrationTriggeredForYear !== null || inBlackoutBreak) {
+        stopCelebrationAndResetToCountdown(state.targetYear);
+      }
+
+      const diffMs = state.diffMs;
+      labelEl.textContent = 'COUNTDOWN TO ' + state.targetYear;
+
+      // ラスト10秒の「焦らし」と「圧迫感」
       if (diffMs <= 10000) {
         containerEl.classList.add('final-ten');
 
-        // 残り3秒以下は心拍 120/min (500ms間隔)、それ以前は 60/min (1000ms間隔)
-        const isFinalThree = diffMs <= 3000;
-        const beatIntervalMs = isFinalThree ? 500 : 1000;
-        const currentBeatIndex = Math.ceil(diffMs / beatIntervalMs);
+        // 1. カメラのズームイン（10秒前から0秒にかけて 1.0倍 -> 1.24倍 へ迫ってくる）
+        const zoomProgress = (10000 - diffMs) / 10000;
+        const currentZoom = 1 + zoomProgress * 0.24;
+        cameraRigEl.style.transform = 'scale(' + currentZoom.toFixed(4) + ')';
 
+        // 2. コンマ秒の進みに合わせた背景明滅パルス（10Hz＝0.1秒ごとに脈打つ）
+        const centiPhase = (diffMs % 100) / 100; // 1.0 -> 0.0
+        const baseIntensity = diffMs <= 3000 ? 0.55 : 0.25;
+        pulseBgEl.style.opacity = (centiPhase * baseIntensity).toFixed(3);
+
+        // 3. 残り3秒から周囲のUIフェードアウト＆視界制限＋120BPM心拍
+        const isFinalThree = diffMs <= 3000;
         if (isFinalThree) {
           containerEl.classList.add('final-three');
-          document.body.classList.add('danger-3s');
+          document.body.classList.add('danger-3s', 'hide-ui');
         }
+
+        const beatIntervalMs = isFinalThree ? 500 : 1000;
+        const currentBeatIndex = Math.ceil(diffMs / beatIntervalMs);
 
         if (currentBeatIndex !== lastBeatIndex) {
           lastBeatIndex = currentBeatIndex;
@@ -729,9 +975,11 @@
           void stageEl.offsetWidth;
           stageEl.classList.add(animClass);
 
-          const progressRatio = (10000 - diffMs) / 10000;
-          playTickSound(progressRatio, isFinalThree);
+          playTickSound(zoomProgress, isFinalThree);
         }
+      } else {
+        cameraRigEl.style.transform = 'scale(1)';
+        pulseBgEl.style.opacity = '0';
       }
 
       const intPart = Math.floor(diffMs / 1000).toString();
@@ -750,7 +998,13 @@
     themeButtons.forEach(function(btn) {
       btn.addEventListener('click', function() {
         const isCelebrate = document.body.classList.contains('celebrate-mode');
-        document.body.className = isCelebrate ? 'celebrate-mode' : '';
+        const isDanger = document.body.classList.contains('danger-3s');
+        const isHideUi = document.body.classList.contains('hide-ui');
+        document.body.className = '';
+        if (isCelebrate) document.body.classList.add('celebrate-mode');
+        if (isDanger) document.body.classList.add('danger-3s');
+        if (isHideUi) document.body.classList.add('hide-ui');
+
         const t = btn.getAttribute('data-theme');
         if (t !== 'obsidian') {
           document.body.classList.add('theme-' + t);
@@ -771,16 +1025,10 @@
 
     document.getElementById('test-trigger').addEventListener('click', function() {
       if (!audioCtx) initAudio();
-      if (fireworkInterval) clearInterval(fireworkInterval);
-      celebrated = false;
-      lastBeatIndex = null;
-      document.body.classList.remove('celebrate-mode', 'danger-3s');
-      containerEl.classList.remove('celebrate', 'final-ten', 'final-three');
-      labelEl.classList.remove('celebrate-label');
-      labelEl.textContent = 'COUNTDOWN TO ' + nextYear;
-
-      targetTime = Date.now() + 10000;
-      requestAnimationFrame(update);
+      stopCelebrationAndResetToCountdown(new Date().getFullYear() + 1);
+      isTestMode = true;
+      testNewYear = new Date().getFullYear() + 1;
+      testTargetTime = Date.now() + 10000;
     });
   </script>
 </body>

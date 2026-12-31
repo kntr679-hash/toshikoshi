@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>New Year Countdown - DOPAMINE EDITION</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
       --bg: #09090b;
@@ -16,14 +13,14 @@
       --digit: #ffffff;
       --digit-shadow: 0 0 30px rgba(255, 255, 255, 0.25);
       --unit: #38bdf8;
-      --font-timer: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --font-timer: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --ui-bg: rgba(24, 24, 27, 0.75);
       --ui-border: rgba(255, 255, 255, 0.12);
       --ui-text: #a1a1aa;
       --ui-active: #ffffff;
     }
 
-    [data-theme="cyber"] {
+    body.theme-cyber {
       --bg: #05020a;
       --bg-glow: radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.16) 0%, transparent 65%);
       --label: #a855f7;
@@ -33,7 +30,7 @@
       --unit: #f43f5e;
     }
 
-    [data-theme="gold"] {
+    body.theme-gold {
       --bg: #0c0a09;
       --bg-glow: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.14) 0%, transparent 65%);
       --label: #a8a29e;
@@ -151,13 +148,13 @@
 
     .zeros {
       color: var(--zero);
-      font-size: clamp(2rem, 8.5vw, 6.2rem);
+      font-size: clamp(2.1rem, 8.8vw, 6.4rem);
       transition: color 0.3s ease;
     }
 
     .active-digits {
       color: var(--digit);
-      font-size: clamp(2rem, 8.5vw, 6.2rem);
+      font-size: clamp(2.1rem, 8.8vw, 6.4rem);
       text-shadow: var(--digit-shadow);
       transition: color 0.2s ease, text-shadow 0.2s ease;
     }
@@ -243,7 +240,7 @@
     }
   </style>
 </head>
-<body data-theme="obsidian">
+<body>
   <canvas id="fx-canvas"></canvas>
   <div id="flash-overlay"></div>
 
@@ -255,33 +252,31 @@
   </div>
 
   <div class="controls">
-    <div class="group">
-      <button class="active" data-set-theme="obsidian">Obsidian</button>
-      <button data-set-theme="cyber">Cyber</button>
-      <button data-set-theme="gold">Gold</button>
+    <div class="group" id="theme-group">
+      <button class="active" data-theme="obsidian">Obsidian</button>
+      <button data-theme="cyber">Cyber</button>
+      <button data-theme="gold">Gold</button>
     </div>
     <div class="divider"></div>
-    <div class="group">
-      <button class="active" data-set-font="'JetBrains Mono', monospace">JetBrains</button>
-      <button data-set-font="'Space Mono', monospace">Space</button>
-      <button data-set-font="'Orbitron', monospace">Orbitron</button>
+    <div class="group" id="font-group">
+      <button class="active" data-font="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Modern</button>
+      <button data-font="'Courier New', Courier, monospace">Classic</button>
+      <button data-font="'Lucida Console', Monaco, monospace">Wide</button>
     </div>
     <div class="divider"></div>
-    <button id="sound-toggle" title="クリックでサウンドON/OFF">🔇 SOUND OFF</button>
+    <button id="sound-toggle">🔇 SOUND OFF</button>
     <button class="test-btn" id="test-trigger">⚡ TEST 10s</button>
   </div>
 
   <script>
-    // ==========================================
-    // 1. サウンドエンジン (Web Audio API)
-    // ==========================================
     let audioCtx = null;
     let soundEnabled = false;
     const soundBtn = document.getElementById('sound-toggle');
 
     function initAudio() {
       if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
@@ -291,11 +286,11 @@
       soundBtn.style.color = '#38bdf8';
     }
 
-    window.addEventListener('pointerdown', () => {
+    window.addEventListener('pointerdown', function() {
       if (!audioCtx) initAudio();
     }, { once: true });
 
-    soundBtn.addEventListener('click', (e) => {
+    soundBtn.addEventListener('click', function(e) {
       e.stopPropagation();
       if (!soundEnabled) {
         initAudio();
@@ -333,251 +328,296 @@
       const sub = audioCtx.createOscillator();
       const subGain = audioCtx.createGain();
       sub.type = 'sine';
-sub.frequency.setValueAtTime(140, now);
-sub.frequency.exponentialRampToValueAtTime(32, now + 1.2);
-subGain.gain.setValueAtTime(0.6, now);
-subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
-sub.connect(subGain);
-subGain.connect(audioCtx.destination);
-sub.start(now);
-sub.stop(now + 1.5);
-const freqs = [523.25, 659.25, 783.99, 987.77, 1174.66];
-freqs.forEach((f, idx) => {
-const osc = audioCtx.createOscillator();
-const gain = audioCtx.createGain();
-osc.type = 'sawtooth';
-osc.frequency.setValueAtTime(f, now + idx * 0.04);
-const filter = audioCtx.createBiquadFilter();
-filter.type = 'lowpass';
-filter.frequency.setValueAtTime(3200, now);
-gain.gain.setValueAtTime(0.001, now);
-gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.04 + 0.05);
-gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.2);
-osc.connect(filter);
-filter.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start(now + idx * 0.04);
-osc.stop(now + 2.3);
-});
-}
-// ==========================================
-// 2. 花火＆紙吹雪パーティクルエンジン (Canvas)
-// ==========================================
-const canvas = document.getElementById('fx-canvas');
-const ctx = canvas.getContext('2d');
-let width = canvas.width = window.innerWidth;
-let height = canvas.height = window.innerHeight;
-window.addEventListener('resize', () => {
-width = canvas.width = window.innerWidth;
-height = canvas.height = window.innerHeight;
-});
-const particles = [];
-const shockwaves = [];
-const NEON_COLORS = ['#00f5d4', '#00bbf9', '#fee440', '#f15bb5', '#9b5de5', '#ff2a5f', '#4ade80'];
-function spawnShockwave() {
-shockwaves.push({
-x: width / 2,
-y: height / 2,
-radius: 10,
-maxRadius: Math.max(width, height) * 0.85,
-alpha: 1
-});
-}
-function spawnFirework(x, y) {
-const color = NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)];
-const count = 90;
-for (let i = 0; i < count; i++) {
-const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
-const speed = 2 + Math.random() * 8;
-particles.push({
-type: 'spark',
-x, y,
-vx: Math.cos(angle) * speed,
-vy: Math.sin(angle) * speed,
-color,
-alpha: 1,
-decay: 0.012 + Math.random() * 0.015,
-size: 2 + Math.random() * 2.5
-});
-}
-}
-function spawnConfettiBurst(amount = 140) {
-for (let i = 0; i < amount; i++) {
-particles.push({
-type: 'confetti',
-x: width * 0.5 + (Math.random() - 0.5) * width * 0.4,
-y: height * 0.55,
-vx: (Math.random() - 0.5) * 18,
-vy: -8 - Math.random() * 14,
-color: NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)],
-w: 6 + Math.random() * 7,
-h: 4 + Math.random() * 5,
-rot: Math.random() * Math.PI * 2,
-vRot: (Math.random() - 0.5) * 0.25,
-alpha: 1,
-decay: 0.004 + Math.random() * 0.004
-});
-}
-}
-function renderFX() {
-ctx.clearRect(0, 0, width, height);
-for (let i = shockwaves.length - 1; i >= 0; i--) {
-const sw = shockwaves[i];
-sw.radius += (sw.maxRadius - sw.radius) * 0.08;
-sw.alpha -= 0.022;
-if (sw.alpha <= 0) {
-shockwaves.splice(i, 1);
-continue;
-}
-ctx.save();
-ctx.beginPath();
-ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-ctx.strokeStyle = rgba(56, 189, 248, ${sw.alpha});
-ctx.lineWidth = 6 * sw.alpha;
-ctx.stroke();
-ctx.restore();
-}
-for (let i = particles.length - 1; i >= 0; i--) {
-const p = particles[i];
-if (p.type === 'spark') {
-p.vx *= 0.96;
-p.vy *= 0.96;
-p.vy += 0.08;
-p.x += p.vx;
-p.y += p.vy;
-p.alpha -= p.decay;
-if (p.alpha <= 0) {
-particles.splice(i, 1);
-continue;
-}
-ctx.save();
-ctx.globalAlpha = p.alpha;
-ctx.fillStyle = p.color;
-ctx.shadowBlur = 10;
-ctx.shadowColor = p.color;
-ctx.beginPath();
-ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-ctx.fill();
-ctx.restore();
-} else {
-p.vx *= 0.985;
-p.vy += 0.22;
-p.x += p.vx + Math.sin(p.rot) * 1.2;
-p.y += p.vy;
-p.rot += p.vRot;
-p.alpha -= p.decay;
-if (p.alpha <= 0 || p.y > height + 30) {
-particles.splice(i, 1);
-continue;
-}
-ctx.save();
-ctx.globalAlpha = p.alpha;
-ctx.translate(p.x, p.y);
-ctx.rotate(p.rot);
-ctx.fillStyle = p.color;
-ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-ctx.restore();
-}
-}
-requestAnimationFrame(renderFX);
-}
-requestAnimationFrame(renderFX);
-// ==========================================
-// 3. カウントダウン制御 (横揺れゼロ設計)
-// ==========================================
-const now = new Date();
-const nextYear = now.getFullYear() + 1;
-let targetTime = new Date(nextYear, 0, 1, 0, 0, 0, 0).getTime();
-const labelEl = document.getElementById('target-label');
-const zerosEl = document.getElementById('zeros');
-const digitsEl = document.getElementById('digits');
-const containerEl = document.getElementById('container');
-const stageEl = document.getElementById('stage');
-const flashEl = document.getElementById('flash-overlay');
-labelEl.textContent = COUNTDOWN TO ${nextYear};
-const TOTAL_INT_DIGITS = 8;
-let lastWholeSec = null;
-let celebrated = false;
-let fireworkInterval = null;
-function triggerDopamineCelebration() {
-if (celebrated) return;
-celebrated = true;
-zerosEl.textContent = '';
-digitsEl.textContent = '00000000.00';
-containerEl.classList.remove('final-ten');
-containerEl.classList.add('celebrate');
-labelEl.textContent = HAPPY NEW YEAR ${nextYear}!;
-labelEl.classList.add('celebrate-label');
-flashEl.classList.remove('flash-bang');
-void flashEl.offsetWidth;
-flashEl.classList.add('flash-bang');
-stageEl.classList.remove('mega-shake');
-void stageEl.offsetWidth;
-stageEl.classList.add('mega-shake');
-spawnShockwave();
-spawnConfettiBurst(180);
-playCelebrationSound();
-spawnFirework(width * 0.25, height * 0.35);
-spawnFirework(width * 0.75, height * 0.35);
-setTimeout(() => spawnFirework(width * 0.5, height * 0.25), 250);
-fireworkInterval = setInterval(() => {
-spawnFirework(
-width * (0.15 + Math.random() * 0.7),
-height * (0.15 + Math.random() * 0.45)
-);
-if (Math.random() > 0.4) spawnConfettiBurst(45);
-}, 650);
-}
-function update() {
-const diffMs = targetTime - Date.now();
-if (diffMs <= 0) {
-triggerDopamineCelebration();
-return;
-}
-if (diffMs <= 10000) {
-containerEl.classList.add('final-ten');
-const currentWholeSec = Math.ceil(diffMs / 1000);
-if (currentWholeSec !== lastWholeSec) {
-lastWholeSec = currentWholeSec;
-stageEl.classList.remove('pulse-beat');
-void stageEl.offsetWidth;
-stageEl.classList.add('pulse-beat');
-playTickSound(currentWholeSec);
-}
-}
-const intPart = Math.floor(diffMs / 1000).toString();
-const decPart = Math.floor((diffMs % 1000) / 10).toString().padStart(2, '0');
-const padLength = Math.max(0, TOTAL_INT_DIGITS - intPart.length);
-zerosEl.textContent = '0'.repeat(padLength);
-digitsEl.textContent = ${intPart}.${decPart};
-requestAnimationFrame(update);
-}
-requestAnimationFrame(update);
-// ==========================================
-// 4. テーマ・フォント切り替え＆テストボタン
-// ==========================================
-document.querySelectorAll('[data-set-theme]').forEach(btn => {
-btn.addEventListener('click', () => {
-document.body.setAttribute('data-theme', btn.dataset.setTheme);
-document.querySelectorAll('[data-set-theme]').forEach(b => b.classList.remove('active'));
-btn.classList.add('active');
-});
-});
-document.querySelectorAll('[data-set-font]').forEach(btn => {
-btn.addEventListener('click', () => {
-document.documentElement.style.setProperty('--font-timer', btn.dataset.setFont);
-document.querySelectorAll('[data-set-font]').forEach(b => b.classList.remove('active'));
-btn.classList.add('active');
-});
-});
-document.getElementById('test-trigger').addEventListener('click', () => {
-if (!audioCtx) initAudio();
-if (fireworkInterval) clearInterval(fireworkInterval);
-celebrated = false;
-lastWholeSec = null;
-containerEl.classList.remove('celebrate', 'final-ten');
-labelEl.classList.remove('celebrate-label');
-labelEl.textContent = COUNTDOWN TO ${nextYear};
-targetTime = Date.now() + 10000;
-requestAnimationFrame(update);
-});
+      sub.frequency.setValueAtTime(140, now);
+      sub.frequency.exponentialRampToValueAtTime(32, now + 1.2);
+      subGain.gain.setValueAtTime(0.6, now);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+      sub.connect(subGain);
+      subGain.connect(audioCtx.destination);
+      sub.start(now);
+      sub.stop(now + 1.5);
+
+      const freqs = [523.25, 659.25, 783.99, 987.77, 1174.66];
+      freqs.forEach(function(f, idx) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, now + idx * 0.04);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(3200, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.04 + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.2);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.04);
+        osc.stop(now + 2.3);
+      });
+    }
+
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', function() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const particles = [];
+    const shockwaves = [];
+    const NEON_COLORS = ['#00f5d4', '#00bbf9', '#fee440', '#f15bb5', '#9b5de5', '#ff2a5f', '#4ade80'];
+
+    function getRandomColor() {
+      return NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)];
+    }
+
+    function spawnShockwave() {
+      shockwaves.push({
+        x: width / 2,
+        y: height / 2,
+        radius: 10,
+        maxRadius: Math.max(width, height) * 0.85,
+        alpha: 1
+      });
+    }
+
+    function spawnFirework(x, y) {
+      const color = getRandomColor();
+      const count = 90;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+        const speed = 2 + Math.random() * 8;
+        particles.push({
+          type: 'spark',
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: color,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.015,
+          size: 2 + Math.random() * 2.5
+        });
+      }
+    }
+
+    function spawnConfettiBurst(amount) {
+      const count = amount || 140;
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          type: 'confetti',
+          x: width * 0.5 + (Math.random() - 0.5) * width * 0.4,
+          y: height * 0.55,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -8 - Math.random() * 14,
+          color: getRandomColor(),
+          w: 6 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          alpha: 1,
+          decay: 0.004 + Math.random() * 0.004
+        });
+      }
+    }
+
+    function renderFX() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.radius += (sw.maxRadius - sw.radius) * 0.08;
+        sw.alpha -= 0.022;
+        if (sw.alpha <= 0) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, ' + sw.alpha + ')';
+        ctx.lineWidth = 6 * sw.alpha;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        if (p.type === 'spark') {
+          p.vx *= 0.96;
+          p.vy *= 0.96;
+          p.vy += 0.08;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          p.vx *= 0.985;
+          p.vy += 0.22;
+          p.x += p.vx + Math.sin(p.rot) * 1.2;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0 || p.y > height + 30) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(renderFX);
+    }
+    requestAnimationFrame(renderFX);
+
+    const now = new Date();
+    const nextYear = now.getFullYear() + 1;
+    let targetTime = new Date(nextYear, 0, 1, 0, 0, 0, 0).getTime();
+
+    const labelEl = document.getElementById('target-label');
+    const zerosEl = document.getElementById('zeros');
+    const digitsEl = document.getElementById('digits');
+    const containerEl = document.getElementById('container');
+    const stageEl = document.getElementById('stage');
+    const flashEl = document.getElementById('flash-overlay');
+
+    labelEl.textContent = 'COUNTDOWN TO ' + nextYear;
+
+    const TOTAL_INT_DIGITS = 8;
+    let lastWholeSec = null;
+    let celebrated = false;
+    let fireworkInterval = null;
+
+    function triggerDopamineCelebration() {
+      if (celebrated) return;
+      celebrated = true;
+
+      zerosEl.textContent = '';
+      digitsEl.textContent = '00000000.00';
+
+      containerEl.classList.remove('final-ten');
+      containerEl.classList.add('celebrate');
+      labelEl.textContent = 'HAPPY NEW YEAR ' + nextYear + '!';
+      labelEl.classList.add('celebrate-label');
+
+      flashEl.classList.remove('flash-bang');
+      void flashEl.offsetWidth;
+      flashEl.classList.add('flash-bang');
+
+      stageEl.classList.remove('mega-shake');
+      void stageEl.offsetWidth;
+      stageEl.classList.add('mega-shake');
+
+      spawnShockwave();
+      spawnConfettiBurst(180);
+      playCelebrationSound();
+
+      spawnFirework(width * 0.25, height * 0.35);
+      spawnFirework(width * 0.75, height * 0.35);
+      setTimeout(function() { spawnFirework(width * 0.5, height * 0.25); }, 250);
+
+      fireworkInterval = setInterval(function() {
+        spawnFirework(
+          width * (0.15 + Math.random() * 0.7),
+          height * (0.15 + Math.random() * 0.45)
+        );
+        if (Math.random() > 0.4) spawnConfettiBurst(45);
+      }, 650);
+    }
+
+    function update() {
+      const diffMs = targetTime - Date.now();
+
+      if (diffMs <= 0) {
+        triggerDopamineCelebration();
+        return;
+      }
+
+      if (diffMs <= 10000) {
+        containerEl.classList.add('final-ten');
+        const currentWholeSec = Math.ceil(diffMs / 1000);
+        if (currentWholeSec !== lastWholeSec) {
+          lastWholeSec = currentWholeSec;
+          stageEl.classList.remove('pulse-beat');
+          void stageEl.offsetWidth;
+          stageEl.classList.add('pulse-beat');
+          playTickSound(currentWholeSec);
+        }
+      }
+
+      const intPart = Math.floor(diffMs / 1000).toString();
+      const decPart = Math.floor((diffMs % 1000) / 10).toString().padStart(2, '0');
+      const padLength = Math.max(0, TOTAL_INT_DIGITS - intPart.length);
+
+      zerosEl.textContent = '0'.repeat(padLength);
+      digitsEl.textContent = intPart + '.' + decPart;
+
+      requestAnimationFrame(update);
+    }
+
+    requestAnimationFrame(update);
+
+    const themeButtons = document.querySelectorAll('#theme-group button');
+    themeButtons.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.body.className = '';
+        const t = btn.getAttribute('data-theme');
+        if (t !== 'obsidian') {
+          document.body.classList.add('theme-' + t);
+        }
+        themeButtons.forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+    });
+
+    const fontButtons = document.querySelectorAll('#font-group button');
+    fontButtons.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.documentElement.style.setProperty('--font-timer', btn.getAttribute('data-font'));
+        fontButtons.forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+    });
+
+    document.getElementById('test-trigger').addEventListener('click', function() {
+      if (!audioCtx) initAudio();
+      if (fireworkInterval) clearInterval(fireworkInterval);
+      celebrated = false;
+      lastWholeSec = null;
+      containerEl.classList.remove('celebrate', 'final-ten');
+      labelEl.classList.remove('celebrate-label');
+      labelEl.textContent = 'COUNTDOWN TO ' + nextYear;
+
+      targetTime = Date.now() + 10000;
+      requestAnimationFrame(update);
+    });
+  </script>
+</body>
+</html>
